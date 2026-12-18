@@ -47,7 +47,7 @@
     <section class="page-hero cart-page-hero">
       <p class="eyebrow">Pedido por WhatsApp</p>
       <h1>Carrinho</h1>
-      <p>Este carrinho organiza os itens desejados. A confirmação de valor, frete e disponibilidade acontece diretamente com a Rayanni.</p>
+      <p>Explore a seleção e veja como ficaria a mensagem para a artista. Esta demonstração não envia pedidos.</p>
     </section>
 
     <section class="section cart-section">
@@ -56,8 +56,9 @@
         <aside class="cart-summary">
           <p class="eyebrow">Resumo</p>
           <h2><span data-cart-count>0</span> <span data-cart-word>itens</span></h2>
-          <p>Ao finalizar, o WhatsApp abre com a lista de itens escolhidos.</p>
-          <a class="button primary full" href="#" target="_blank" rel="noreferrer" data-whatsapp-checkout>Finalizar pelo WhatsApp</a>
+          <p>A prévia fica aqui na página.</p>
+          <button class="button primary full" type="button" data-whatsapp-checkout aria-controls="order-preview" disabled>Ver mensagem</button>
+          <p id="order-preview" role="status" hidden></p>
           <button class="cart-clear" type="button" data-clear-cart>Limpar carrinho</button>
         </aside>
       </div>
@@ -73,6 +74,3 @@
   <script src="../js/script.js"></script>
 </body>
 </html>
-
-
-

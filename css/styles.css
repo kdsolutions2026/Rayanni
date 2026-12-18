@@ -1000,7 +1000,7 @@ p {
   border-color: var(--moss);
 }
 
-.button.is-disabled {
+.button:disabled {
   opacity: 0.55;
   pointer-events: none;
 }
@@ -1194,6 +1194,12 @@ p {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
+}
+
+#order-preview {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
 }
 
 .cart-summary h2 {

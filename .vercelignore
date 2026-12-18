@@ -1,0 +1,9 @@
+.env*
+.git
+.vercel
+tests
+**/node_modules
+*.log
+*.key
+*.pem
+README.md

@@ -1,5 +1,4 @@
-﻿const WHATSAPP_NUMBER = '5517997247866';
-const CART_KEY = 'rayanni-cart';
+﻿const CART_KEY = 'rayanni-cart';
 
 const menuButton = document.querySelector('[data-menu-button]');
 const nav = document.querySelector('[data-nav]');
@@ -8,7 +7,8 @@ const cards = document.querySelectorAll('[data-category]');
 const addCartButtons = document.querySelectorAll('[data-add-cart]');
 const cartItemsNode = document.querySelector('[data-cart-items]');
 const clearCartButton = document.querySelector('[data-clear-cart]');
-const checkoutLink = document.querySelector('[data-whatsapp-checkout]');
+const previewButton = document.querySelector('[data-whatsapp-checkout]');
+const preview = document.getElementById('order-preview');
 const linkedCards = document.querySelectorAll('[data-card-link]');
 const galleryTriggers = document.querySelectorAll('[data-gallery-images]');
 const revealTargets = document.querySelectorAll(
@@ -17,7 +17,12 @@ const revealTargets = document.querySelectorAll(
 
 const readCart = () => {
   try {
-    return JSON.parse(localStorage.getItem(CART_KEY)) ?? [];
+    const saved = JSON.parse(localStorage.getItem(CART_KEY));
+    if (!Array.isArray(saved)) return [];
+    return saved.filter((item) =>
+      ['id', 'name', 'type', 'price', 'image'].every((field) => typeof item?.[field] === 'string') &&
+      /^\.\.\/assets\/[\w-]+\.(jpe?g|png|webp)$/i.test(item.image)
+    );
   } catch {
     return [];
   }
@@ -57,14 +62,31 @@ const updateCartCount = () => {
   });
 };
 
-const buildWhatsAppUrl = () => {
-  const cart = readCart();
+const buildWhatsAppMessage = (cart) => {
   const lines = cart.map((item, index) => `${index + 1}. ${item.name} (${item.type}) - ${item.price}`);
-  const message = cart.length
-    ? `Oi, Rayanni! Tenho interesse nestes itens:\n\n${lines.join('\n')}\n\nPode me passar valores e frete?`
-    : 'Oi, Rayanni! Vim pelo site e gostaria de saber mais sobre suas artes.';
+  return "Oi, Rayanni! Tenho interesse nestes itens:\n\n" +
+    lines.join('\n') + '\n\nPode me passar valores e frete?';
+};
 
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+const createCartItem = (item) => {
+  const article = document.createElement('article');
+  article.className = 'cart-item';
+  const image = document.createElement('img');
+  image.src = item.image;
+  image.alt = item.name;
+  const details = document.createElement('div');
+  for (const [tag, text] of [['h3', item.name], ['p', item.type], ['p', item.price]]) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    details.append(node);
+  }
+  const remove = document.createElement('button');
+  remove.className = 'remove-cart';
+  remove.type = 'button';
+  remove.dataset.removeCart = item.id;
+  remove.textContent = 'Remover';
+  article.append(image, details, remove);
+  return article;
 };
 
 const renderCart = () => {
@@ -84,22 +106,13 @@ const renderCart = () => {
       </div>
     `;
   } else {
-    cartItemsNode.innerHTML = cart.map((item) => `
-      <article class="cart-item">
-        <img src="${item.image}" alt="${item.name}" />
-        <div>
-          <h3>${item.name}</h3>
-          <p>${item.type}</p>
-          <p>${item.price}</p>
-        </div>
-        <button class="remove-cart" type="button" data-remove-cart="${item.id}">Remover</button>
-      </article>
-    `).join('');
+    cartItemsNode.replaceChildren(...cart.map(createCartItem));
   }
 
-  if (checkoutLink) {
-    checkoutLink.href = buildWhatsAppUrl();
-    checkoutLink.classList.toggle('is-disabled', !cart.length);
+  if (previewButton && preview) {
+    previewButton.disabled = !cart.length;
+    preview.hidden = true;
+    preview.textContent = '';
   }
 };
 
@@ -195,19 +208,13 @@ clearCartButton?.addEventListener('click', () => {
   renderCart();
 });
 
-checkoutLink?.addEventListener('click', (event) => {
+previewButton?.addEventListener('click', () => {
   const cart = readCart();
+  if (!cart.length || !preview) return;
 
-  if (!cart.length) {
-    event.preventDefault();
-    return;
-  }
-
-  event.preventDefault();
-  window.open(buildWhatsAppUrl(), '_blank', 'noopener,noreferrer');
-  saveCart([]);
-  updateCartCount();
-  renderCart();
+  preview.hidden = false;
+  preview.textContent = buildWhatsAppMessage(cart);
+  preview.scrollIntoView({ block: 'nearest' });
 });
 
 const createImageLightbox = () => {
@@ -379,5 +386,3 @@ createFloatingCartButton();
 createImageLightbox();
 updateCartCount();
 renderCart();
-
-
